@@ -16,6 +16,7 @@
 #include "../nodes/Nodes.hpp"
 #include "../ramfs/FileSystem.hpp"
 #include "../utils/log_level.hpp"
+#include "../frontends/native/NativeFrontend.hpp"
 
 log4cplus::LogLevel DAGONFS_LOG_LEVEL = log4cplus::OFF_LOG_LEVEL;
 
@@ -49,6 +50,10 @@ int runVolume(const VolumeOptions &options) {
         if (rank == 0) std::cerr << "DAGonFS: no mount root given" << std::endl;
         return 1;
     }
+    if (options.frontend != Frontend::Fuse && options.model == Model::PeerToPeer) {
+        if (rank == 0) std::cerr << "DAGonFS: native and preload frontends currently require client-server mode" << std::endl;
+        return 1;
+    }
 
     DAGONFS_LOG_LEVEL = options.logging ? log4cplus::ALL_LOG_LEVEL : log4cplus::OFF_LOG_LEVEL;
     log4cplus::Initializer initializer;
@@ -67,7 +72,12 @@ int runVolume(const VolumeOptions &options) {
     DistributedCode *controlPlane = DistributedCode::getInstance();
 
     int status = 0;
-    if (!options.mounts(rank)) {
+    if (options.frontend != Frontend::Fuse && rank == 0) {
+        dagonfs::NativeFrontend frontend(rank, worldSize);
+        // Client-server rank zero only originates MPI requests. MPI's
+        // single-thread level forbids an additional listener here.
+        status = frontend.serve(options.root);
+    } else if (!options.mounts(rank)) {
         // Client-server storage rank: serve the front end until TERMINATE.
         controlPlane->start();
     } else if (peerToPeer) {

@@ -26,6 +26,8 @@ jobs:
           python-version: "3.12"
       - name: Byte-compile test helpers
         run: python3 -m py_compile tests/*.py tests/dagonstar/*.py tests/dagonstar/tasks/*.py python/dagonfs/*.py bench/*.py
+      - name: Frontend harness smoke test
+        run: python3 bench/run_frontends.py --command 'true' --output "$RUNNER_TEMP/frontends.csv"
       - name: Architectural invariants
         run: python3 tests/test_source_contract.py -v
       - name: Whitespace errors introduced by the change
@@ -57,6 +59,9 @@ jobs:
         run: cmake --build build --parallel
       - name: Smoke tests
         run: ctest --test-dir build --output-on-failure
+      - name: Native, preload and Python-client frontends (no FUSE)
+        timeout-minutes: 5
+        run: python3 tests/native_frontend.py --build-dir build --ranks 3 -- --oversubscribe
       - name: Upload binaries
         if: matrix.compiler == 'gcc' && matrix.build_type == 'Release'
         uses: actions/upload-artifact@v4
@@ -65,6 +70,7 @@ jobs:
           path: |
             build/dagonfs
             build/DAGonFS_Launcher
+            build/libdagonfs_preload.*
           retention-days: 7
 
   mounted:

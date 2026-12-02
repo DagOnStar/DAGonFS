@@ -137,6 +137,10 @@ The complete wire specification and ordering guarantees are in [docs/PROTOCOL.md
 
 Requirements: CMake ≥ 3.20, a C++23 compiler, MPI (Open MPI ≥ 4.1 tested; `MPI_THREAD_MULTIPLE` for peer-to-peer), libfuse ≥ 3.3 with `fusermount3` (or the FUSE 2 `fusermount`, through `tests/slurm/fuse-env.sh`). The first configure downloads log4cplus.
 
+The default frontend is FUSE3. FUSE-free deployments can select `--frontend native`
+for the Unix-socket/MPI-IO client protocol or `--frontend preload` for the
+opt-in POSIX interposer; see [docs/FRONTENDS.md](docs/FRONTENDS.md).
+
 ```bash
 git clone https://github.com/DagOnStar/DAGonFS.git
 cd DAGonFS
@@ -220,6 +224,7 @@ The WiDE '24 paper reported earlier experiments on the code base before the Nove
 | [Testing](docs/TESTING.md) | Harness, the DAGonStar workflow test and recorded results |
 | [Defect analysis](docs/DEFECT-ANALYSIS.md) | Assessment, defects and remedies |
 | [Manual page](docs/man/dagonfs.1) | `dagonfs(1)` and `DAGonFS_Launcher`; read it with `man docs/man/dagonfs.1` |
+| [Presentations](docs/presentations/README.md) | Scientific talk and hands-on tutorial, 20 minutes each (PowerPoint) |
 | [Contributor guide](AGENTS.md) | Rules for changing the code |
 
 ## References
